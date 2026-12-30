@@ -7,6 +7,14 @@
 
     <h2>Student Management System</h2>
 
+    <?php if ($this->session->flashdata('success')) { ?>
+        <p style="color: green;"><?php echo html_escape($this->session->flashdata('success')); ?></p>
+    <?php } ?>
+
+    <?php if ($this->session->flashdata('error')) { ?>
+        <p style="color: red;"><?php echo html_escape($this->session->flashdata('error')); ?></p>
+    <?php } ?>
+
     <table border="1" cellpadding="10">
         <tr>
             <th>ID</th>

@@ -61,9 +61,22 @@ class Student extends CI_Controller {
                 'course' => $this->input->post('course')
             );
 
-            $this->load->model('Student_model');
+           $this->load->model('Student_model');
 
-            $this->Student_model->insert_student($data);
+            $result = $this->Student_model->insert_student($data);
+
+            if ($result) {
+                $this->session->set_flashdata(
+                    'success',
+                    'Student inserted successfully!'
+                );
+            } else {
+                $this->session->set_flashdata(
+                    'error',
+                    'Unable to insert student!'
+                );
+            }
+
 
             redirect('student/datas');
         }
@@ -94,7 +107,19 @@ class Student extends CI_Controller {
 
         $this->load->model('Student_model');
 
-        $this->Student_model->update_student($id, $data);
+        $result = $this->Student_model->update_student($id, $data);
+
+        if ($result) {
+            $this->session->set_flashdata(
+                'success',
+                'Student updated successfully!'
+            );
+        } else {
+            $this->session->set_flashdata(
+                'error',
+                'Unable to update student!'
+            );
+        }
 
         redirect('student/datas');
     }
@@ -109,7 +134,19 @@ class Student extends CI_Controller {
 
         $this->load->model('Student_model');
 
-        $this->Student_model->delete_student($id);
+        $result = $this->Student_model->delete_student($id);
+
+        if ($result) {
+            $this->session->set_flashdata(
+                'success',
+                'Student deleted successfully!'
+            );
+        } else {
+            $this->session->set_flashdata(
+                'error',
+                'Unable to delete student!'
+            );
+        }
 
         redirect('student/datas');
     }
