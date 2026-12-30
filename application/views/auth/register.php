@@ -1,0 +1,79 @@
+<div class="card o-hidden border-0 shadow-lg my-5">
+    <div class="card-body p-0">
+        <!-- Nested Row within Card Body -->
+        <div class="row">
+            <div class="col-lg-5 d-none d-lg-flex align-items-center justify-content-center bg-light">
+                <img src="<?php echo base_url('public/assets/img/undraw_posting_photo.svg'); ?>"
+                    alt="Register"
+                    class="img-fluid p-4">
+            </div>
+            <div class="col-lg-7">
+                <div class="p-5">
+                    <div class="text-center">
+                        <h1 class="h4 text-gray-900 mb-4">Create an Account!</h1>
+                    </div>
+
+                    <!-- Added name attributes to every input (first_name, last_name, email, password, confirm_password)
+                         because the original template did not include them. Both PHP ($_POST / $this->input->post())
+                         and jQuery Validation require the name attribute to identify form fields. -->
+                    
+                    <form id="registerForm" class="user" method="post" action="<?php echo site_url('auth/register'); ?>">
+                        <div class="form-group row">
+                            <div class="col-sm-6 mb-3 mb-sm-0">
+                                <input type="text"
+                                    class="form-control form-control-user"
+                                    id="first_name"
+                                    name="first_name"
+                                    placeholder="First Name">
+                            </div>
+                            <div class="col-sm-6">
+                                <input type="text"
+                                    class="form-control form-control-user"
+                                    id="last_name"
+                                    name="last_name"
+                                    placeholder="Last Name">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <input type="email"
+                                class="form-control form-control-user"
+                                id="email"
+                                name="email"
+                                placeholder="Email Address">
+                        </div>
+
+                        <div class="form-group row">
+                            <div class="col-sm-6 mb-3 mb-sm-0">
+                                <input type="password"
+                                    class="form-control form-control-user"
+                                    id="password"
+                                    name="password"
+                                    placeholder="Password">
+                            </div>
+                            <div class="col-sm-6">
+                                <input type="password"
+                                    class="form-control form-control-user"
+                                    id="confirm_password"
+                                    name="confirm_password"
+                                    placeholder="Repeat Password">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-user btn-block">
+                            Register Account
+                        </button>
+                    </form>
+
+                    <hr>
+                    <div class="text-center">
+                        <a class="small" href="<?php echo site_url('auth/forgot_password'); ?>">Forgot Password?</a>
+                    </div>
+                    <div class="text-center">
+                        <a class="small" href="<?php echo site_url('auth/login'); ?>">Already have an account? Login!</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
