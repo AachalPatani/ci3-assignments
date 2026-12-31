@@ -21,6 +21,12 @@
                                     and we'll send you a link to reset your password!</p>
                             </div>
 
+                            <?php if ($this->session->flashdata('error')) : ?>
+                                <div class="alert alert-danger small" role="alert">
+                                    <?php echo html_escape($this->session->flashdata('error')); ?>
+                                </div>
+                            <?php endif; ?>
+
                             <?php if (validation_errors()) : ?>
                                 <div class="alert alert-danger small" role="alert">
                                     <?php echo validation_errors(); ?>
@@ -30,6 +36,15 @@
                             <?php if (!empty($success_message)) : ?>
                                 <div class="alert alert-success small" role="alert">
                                     <?php echo html_escape($success_message); ?>
+                                </div>
+                            <?php endif; ?>
+
+                            <?php if (!empty($dev_reset_link)) : ?>
+                                <div class="alert alert-warning small" role="alert">
+                                    <strong>Local Dev Preview (SMTP not configured):</strong><br>
+                                    <a href="<?php echo html_escape($dev_reset_link); ?>" class="alert-link" style="word-break: break-all;">
+                                        <?php echo html_escape($dev_reset_link); ?>
+                                    </a>
                                 </div>
                             <?php endif; ?>
 
