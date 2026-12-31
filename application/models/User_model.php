@@ -72,7 +72,7 @@ class User_model extends CI_Model {
 	 * so the reset link can only be used once.
 	 *
 	 * @param int    $user_id       ID of the user whose password is being updated.
-	 * @param string $password_hash New bcrypt password hash from password_hash().
+	 * @param string $password_hash New md5 password hash.
 	 * @return bool TRUE on success, FALSE on failure.
 	 */
 	public function update_password_and_clear_token($user_id, $password_hash)

@@ -24,7 +24,7 @@ class Auth extends CI_Controller {
 	/**
 	 * Displays the registration form (GET) and processes new user sign-ups (POST).
 	 * Runs server-side validation, checks for duplicate emails, hashes the password
-	 * using bcrypt (PASSWORD_DEFAULT), and redirects to login on success.
+	 * using md5(), and redirects to login on success.
 	 *
 	 * @param null
 	 * @return void
@@ -52,12 +52,13 @@ class Auth extends CI_Controller {
 
 			if ($this->form_validation->run() === TRUE)
 			{
-				// XSS-clean text inputs (TRUE); do not alter raw password before hashing
+				// XSS-clean text inputs (TRUE). Note: md5() used to match Assignment 2 DB format;
+				// in real-world production apps, always prefer password_hash(..., PASSWORD_DEFAULT).
 				$user_data = array(
 					'first_name' => $this->input->post('first_name', TRUE),
 					'last_name'  => $this->input->post('last_name', TRUE),
 					'email'      => strtolower($this->input->post('email', TRUE)),
-					'password'   => password_hash($this->input->post('password'), PASSWORD_DEFAULT)
+					'password'   => md5($this->input->post('password'))
 				);
 
 				if ($this->User_model->create_user($user_data))
@@ -98,7 +99,7 @@ class Auth extends CI_Controller {
 
 	/**
 	 * Displays the login form (GET) and authenticates user credentials (POST).
-	 * Verifies the password hash with password_verify(), regenerates the session ID
+	 * Verifies the md5 password hash, regenerates the session ID
 	 * to prevent session fixation, stores safe user info in session, and redirects
 	 * to the dashboard.
 	 *
@@ -130,7 +131,8 @@ class Auth extends CI_Controller {
 
 				$user = $this->User_model->get_user_by_email($email);
 
-				if ($user && password_verify($password, $user->password))
+				// Note: md5() check used to match Assignment 2 DB format; prefer password_verify() in production
+				if ($user && hash_equals($user->password, md5($password)))
 				{
 					// Regenerate session ID to prevent session fixation attacks
 					$this->session->sess_regenerate(TRUE);
@@ -285,7 +287,8 @@ class Auth extends CI_Controller {
 
 			if ($this->form_validation->run() === TRUE)
 			{
-				$new_password_hash = password_hash($this->input->post('password'), PASSWORD_DEFAULT);
+				// Note: md5() used to match Assignment 2 DB format; prefer password_hash() in production
+				$new_password_hash = md5($this->input->post('password'));
 
 				// Update password and clear token so the reset link cannot be reused
 				if ($this->User_model->update_password_and_clear_token($user->id, $new_password_hash))
