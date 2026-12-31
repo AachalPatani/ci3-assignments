@@ -140,9 +140,9 @@ class Auth extends CI_Controller {
 
 	/**
 	 * Displays the login form (GET) and authenticates user credentials (POST).
-	 * Verifies the password hash with password_verify(), regenerates the session ID
-	 * to prevent session fixation, stores safe user info in session, and redirects
-	 * to the dashboard.
+	 * Checks that the email exists in the database and matches the md5 password
+	 * (per Assignment 2), regenerates the session ID, stores safe user info in
+	 * session, and redirects to the dashboard.
 	 *
 	 * @param null
 	 * @return void
@@ -162,8 +162,23 @@ class Auth extends CI_Controller {
 		{
 			$this->load->library('form_validation');
 
-			$this->form_validation->set_rules('email', 'Email Address', 'trim|required|valid_email|callback_valid_gmail');
-			$this->form_validation->set_rules('password', 'Password', 'required');
+			$this->form_validation->set_rules(
+				'email',
+				'Email Address',
+				'trim|required|valid_email|callback_valid_gmail',
+				array(
+					'required'    => 'Please enter your email address.',
+					'valid_email' => 'Please enter a valid email address.'
+				)
+			);
+			$this->form_validation->set_rules(
+				'password',
+				'Password',
+				'required',
+				array(
+					'required' => 'Please enter your password.'
+				)
+			);
 
 			if ($this->form_validation->run() === TRUE)
 			{
@@ -172,7 +187,19 @@ class Auth extends CI_Controller {
 
 				$user = $this->User_model->get_user_by_email($email);
 
-				if ($user && password_verify($password, $user->password))
+				// Assignment 2 explicitly asks for separate checks and md5 password matching;
+				// in production, prefer password_verify() with a single generic error message.
+				if (!$user)
+				{
+					$this->session->set_flashdata('error', 'This email address is not registered.');
+					redirect('login');
+				}
+				elseif (!hash_equals($user->password, md5($password)))
+				{
+					$this->session->set_flashdata('error', 'Incorrect password. Please try again.');
+					redirect('login');
+				}
+				else
 				{
 					// Regenerate session ID to prevent session fixation attacks
 					$this->session->sess_regenerate(TRUE);
@@ -186,12 +213,6 @@ class Auth extends CI_Controller {
 					));
 
 					redirect('dashboard');
-				}
-				else
-				{
-					// Generic message avoids revealing whether the email exists
-					$this->session->set_flashdata('error', 'Invalid email or password.');
-					redirect('login');
 				}
 			}
 		}
