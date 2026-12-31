@@ -19,6 +19,18 @@
                                 <h1 class="h4 text-gray-900 mb-4">Welcome Back!</h1>
                             </div>
 
+                            <?php if ($this->session->flashdata('success')) : ?>
+                                <div class="alert alert-success small" role="alert">
+                                    <?php echo html_escape($this->session->flashdata('success')); ?>
+                                </div>
+                            <?php endif; ?>
+
+                            <?php if ($this->session->flashdata('error')) : ?>
+                                <div class="alert alert-danger small" role="alert">
+                                    <?php echo html_escape($this->session->flashdata('error')); ?>
+                                </div>
+                            <?php endif; ?>
+
                             <?php if (validation_errors()) : ?>
                                 <div class="alert alert-danger small" role="alert">
                                     <?php echo validation_errors(); ?>

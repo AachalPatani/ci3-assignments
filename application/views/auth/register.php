@@ -13,15 +13,15 @@
                         <h1 class="h4 text-gray-900 mb-4">Create an Account!</h1>
                     </div>
 
-                    <?php if (validation_errors()) : ?>
+                    <?php if ($this->session->flashdata('error')) : ?>
                         <div class="alert alert-danger small" role="alert">
-                            <?php echo validation_errors(); ?>
+                            <?php echo html_escape($this->session->flashdata('error')); ?>
                         </div>
                     <?php endif; ?>
 
-                    <?php if (!empty($success_message)) : ?>
-                        <div class="alert alert-success small" role="alert">
-                            <?php echo html_escape($success_message); ?>
+                    <?php if (validation_errors()) : ?>
+                        <div class="alert alert-danger small" role="alert">
+                            <?php echo validation_errors(); ?>
                         </div>
                     <?php endif; ?>
 

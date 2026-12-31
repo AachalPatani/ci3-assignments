@@ -3,6 +3,12 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 class Auth extends CI_Controller {
 
+	public function __construct()
+	{
+		parent::__construct();
+		$this->load->model('User_model');
+	}
+
 	public function register()
 	{
 		$data['page_title'] = 'Register';
@@ -14,14 +20,34 @@ class Auth extends CI_Controller {
 
 			$this->form_validation->set_rules('first_name', 'First Name', 'trim|required|min_length[2]');
 			$this->form_validation->set_rules('last_name', 'Last Name', 'trim|required|min_length[2]');
-			$this->form_validation->set_rules('email', 'Email Address', 'trim|required|valid_email|callback_valid_gmail');
+			$this->form_validation->set_rules(
+				'email',
+				'Email Address',
+				'trim|required|valid_email|callback_valid_gmail|is_unique[users.email]',
+				array('is_unique' => 'This email address is already registered.')
+			);
 			$this->form_validation->set_rules('password', 'Password', 'required|min_length[6]');
 			$this->form_validation->set_rules('confirm_password', 'Repeat Password', 'required|matches[password]');
 
 			if ($this->form_validation->run() === TRUE)
 			{
-				// Temporary confirmation until Step 10-13 (DB & User_model)
-				$data['success_message'] = 'Server-side validation passed! Next step: save user to database.';
+				$user_data = array(
+					'first_name' => $this->input->post('first_name', TRUE),
+					'last_name'  => $this->input->post('last_name', TRUE),
+					'email'      => strtolower($this->input->post('email', TRUE)),
+					'password'   => password_hash($this->input->post('password'), PASSWORD_DEFAULT)
+				);
+
+				if ($this->User_model->create_user($user_data))
+				{
+					$this->session->set_flashdata('success', 'Registration successful! Please login.');
+					redirect('auth/login');
+				}
+				else
+				{
+					$this->session->set_flashdata('error', 'Unable to register right now. Please try again.');
+					redirect('auth/register');
+				}
 			}
 		}
 
