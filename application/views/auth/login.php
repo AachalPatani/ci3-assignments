@@ -37,12 +37,6 @@
                                 </div>
                             <?php endif; ?>
 
-                            <?php if (!empty($success_message)) : ?>
-                                <div class="alert alert-success small" role="alert">
-                                    <?php echo html_escape($success_message); ?>
-                                </div>
-                            <?php endif; ?>
-
                             <form id="loginForm" class="user" method="post" action="<?php echo site_url('auth/login'); ?>">
                                 <div class="form-group">
                                     <input type="email"

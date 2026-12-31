@@ -69,6 +69,11 @@ class Auth extends CI_Controller {
 
 	public function login()
 	{
+		if ($this->session->userdata('logged_in'))
+		{
+			redirect('auth/dashboard');
+		}
+
 		$data['page_title'] = 'Login';
 		$data['page_js']    = 'login-validation.js';
 
@@ -81,14 +86,59 @@ class Auth extends CI_Controller {
 
 			if ($this->form_validation->run() === TRUE)
 			{
-				// Temporary confirmation until Step 14-15 (Login authentication & sessions)
-				$data['success_message'] = 'Server-side validation passed! Next step: verify user credentials.';
+				$email    = strtolower($this->input->post('email', TRUE));
+				$password = $this->input->post('password');
+
+				$user = $this->User_model->get_user_by_email($email);
+
+				if ($user && password_verify($password, $user->password))
+				{
+					// Regenerate session ID to prevent session fixation
+					$this->session->sess_regenerate(TRUE);
+
+					$this->session->set_userdata(array(
+						'user_id'    => $user->id,
+						'user_name'  => $user->first_name . ' ' . $user->last_name,
+						'user_email' => $user->email,
+						'logged_in'  => TRUE
+					));
+
+					redirect('auth/dashboard');
+				}
+				else
+				{
+					$this->session->set_flashdata('error', 'Invalid email or password.');
+					redirect('auth/login');
+				}
 			}
 		}
 
 		$this->load->view('templates/header', $data);
 		$this->load->view('auth/login', $data);
 		$this->load->view('templates/footer', $data);
+	}
+
+	public function dashboard()
+	{
+		if (!$this->session->userdata('logged_in'))
+		{
+			$this->session->set_flashdata('error', 'Please login first.');
+			redirect('auth/login');
+		}
+
+		$data['page_title'] = 'Dashboard';
+
+		$this->load->view('templates/header', $data);
+		$this->load->view('auth/dashboard', $data);
+		$this->load->view('templates/footer', $data);
+	}
+
+	public function logout()
+	{
+		$this->session->unset_userdata(array('user_id', 'user_name', 'user_email', 'logged_in'));
+		$this->session->sess_regenerate(TRUE);
+		$this->session->set_flashdata('success', 'You have been logged out successfully.');
+		redirect('auth/login');
 	}
 
 	public function forgot_password()
