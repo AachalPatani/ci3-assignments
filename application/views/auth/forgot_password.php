@@ -55,7 +55,7 @@
                                 </div>
                             <?php endif; ?>
 
-                            <form id="forgotPasswordForm" class="user" method="post" action="<?php echo site_url('auth/forgot_password'); ?>">
+                            <form id="forgotPasswordForm" class="user" method="post" action="<?php echo site_url('forgot-password'); ?>">
                                 <div class="form-group">
                                     <input type="email"
                                         class="form-control form-control-user"
@@ -72,10 +72,10 @@
 
                             <hr>
                             <div class="text-center">
-                                <a class="small" href="<?php echo site_url('auth/register'); ?>">Create an Account!</a>
+                                <a class="small" href="<?php echo site_url('register'); ?>">Create an Account!</a>
                             </div>
                             <div class="text-center">
-                                <a class="small" href="<?php echo site_url('auth/login'); ?>">Already have an account? Login!</a>
+                                <a class="small" href="<?php echo site_url('login'); ?>">Already have an account? Login!</a>
                             </div>
                         </div>
                     </div>

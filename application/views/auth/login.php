@@ -43,7 +43,7 @@
                                 </div>
                             <?php endif; ?>
 
-                            <form id="loginForm" class="user" method="post" action="<?php echo site_url('auth/login'); ?>">
+                            <form id="loginForm" class="user" method="post" action="<?php echo site_url('login'); ?>">
                                 <div class="form-group">
                                     <!-- Repopulate email on validation error -->
                                     <input type="email"
@@ -81,10 +81,10 @@
 
                             <hr>
                             <div class="text-center">
-                                <a class="small" href="<?php echo site_url('auth/forgot_password'); ?>">Forgot Password?</a>
+                                <a class="small" href="<?php echo site_url('forgot-password'); ?>">Forgot Password?</a>
                             </div>
                             <div class="text-center">
-                                <a class="small" href="<?php echo site_url('auth/register'); ?>">Create an Account!</a>
+                                <a class="small" href="<?php echo site_url('register'); ?>">Create an Account!</a>
                             </div>
                         </div>
                     </div>

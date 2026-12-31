@@ -13,7 +13,7 @@
                 </p>
 
                 <!-- Triggers Auth::logout() to clear session data and redirect to login -->
-                <a href="<?php echo site_url('auth/logout'); ?>" class="btn btn-danger btn-user px-5">
+                <a href="<?php echo site_url('logout'); ?>" class="btn btn-danger btn-user px-5">
                     Logout
                 </a>
             </div>

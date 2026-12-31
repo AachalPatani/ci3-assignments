@@ -63,12 +63,12 @@ class Auth extends CI_Controller {
 				if ($this->User_model->create_user($user_data))
 				{
 					$this->session->set_flashdata('success', 'Registration successful! Please login.');
-					redirect('auth/login');
+					redirect('login');
 				}
 				else
 				{
 					$this->session->set_flashdata('error', 'Unable to register right now. Please try again.');
-					redirect('auth/register');
+					redirect('register');
 				}
 			}
 		}
@@ -110,7 +110,7 @@ class Auth extends CI_Controller {
 		// Skip login page if the user already has an active session
 		if ($this->session->userdata('logged_in'))
 		{
-			redirect('auth/dashboard');
+			redirect('dashboard');
 		}
 
 		$data['page_title'] = 'Login';
@@ -143,13 +143,13 @@ class Auth extends CI_Controller {
 						'logged_in'  => TRUE
 					));
 
-					redirect('auth/dashboard');
+					redirect('dashboard');
 				}
 				else
 				{
 					// Generic message avoids revealing whether the email exists
 					$this->session->set_flashdata('error', 'Invalid email or password.');
-					redirect('auth/login');
+					redirect('login');
 				}
 			}
 		}
@@ -172,7 +172,7 @@ class Auth extends CI_Controller {
 		if (!$this->session->userdata('logged_in'))
 		{
 			$this->session->set_flashdata('error', 'Please login first.');
-			redirect('auth/login');
+			redirect('login');
 		}
 
 		$data['page_title'] = 'Dashboard';
@@ -194,7 +194,7 @@ class Auth extends CI_Controller {
 		$this->session->unset_userdata(array('user_id', 'user_name', 'user_email', 'logged_in'));
 		$this->session->sess_regenerate(TRUE);
 		$this->session->set_flashdata('success', 'You have been logged out successfully.');
-		redirect('auth/login');
+		redirect('login');
 	}
 
 	/**
@@ -236,7 +236,7 @@ class Auth extends CI_Controller {
 					// Email/SMTP is not configured yet — expose link only in local development
 					if (ENVIRONMENT === 'development')
 					{
-						$data['dev_reset_link'] = site_url('auth/reset_password/' . $token);
+						$data['dev_reset_link'] = site_url('reset-password/' . $token);
 					}
 				}
 			}
@@ -260,7 +260,7 @@ class Auth extends CI_Controller {
 		if (!ctype_xdigit($token) || strlen($token) !== 64)
 		{
 			$this->session->set_flashdata('error', 'This password reset link is invalid or has expired.');
-			redirect('auth/forgot_password');
+			redirect('forgot-password');
 		}
 
 		// Hash the incoming token to match the SHA-256 hash stored in the database
@@ -270,7 +270,7 @@ class Auth extends CI_Controller {
 		if (!$user)
 		{
 			$this->session->set_flashdata('error', 'This password reset link is invalid or has expired.');
-			redirect('auth/forgot_password');
+			redirect('forgot-password');
 		}
 
 		$data['page_title'] = 'Reset Password';
@@ -291,12 +291,12 @@ class Auth extends CI_Controller {
 				if ($this->User_model->update_password_and_clear_token($user->id, $new_password_hash))
 				{
 					$this->session->set_flashdata('success', 'Your password has been reset! Please login.');
-					redirect('auth/login');
+					redirect('login');
 				}
 				else
 				{
 					$this->session->set_flashdata('error', 'Unable to reset password right now. Please try again.');
-					redirect('auth/reset_password/' . $token);
+					redirect('reset-password/' . $token);
 				}
 			}
 		}

@@ -34,7 +34,7 @@
                     <!-- Added name attributes to every input (first_name, last_name, email, password, confirm_password)
                          because the original template did not include them. Both PHP ($_POST / $this->input->post())
                          and jQuery Validation require the name attribute to identify form fields. -->
-                    <form id="registerForm" class="user" method="post" action="<?php echo site_url('auth/register'); ?>">
+                    <form id="registerForm" class="user" method="post" action="<?php echo site_url('register'); ?>">
                         <div class="form-group row">
                             <div class="col-sm-6 mb-3 mb-sm-0">
                                 <!-- set_value() repopulates submitted input after validation failure -->
@@ -89,10 +89,10 @@
 
                     <hr>
                     <div class="text-center">
-                        <a class="small" href="<?php echo site_url('auth/forgot_password'); ?>">Forgot Password?</a>
+                        <a class="small" href="<?php echo site_url('forgot-password'); ?>">Forgot Password?</a>
                     </div>
                     <div class="text-center">
-                        <a class="small" href="<?php echo site_url('auth/login'); ?>">Already have an account? Login!</a>
+                        <a class="small" href="<?php echo site_url('login'); ?>">Already have an account? Login!</a>
                     </div>
                 </div>
             </div>

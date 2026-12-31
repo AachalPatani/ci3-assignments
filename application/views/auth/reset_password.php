@@ -38,7 +38,7 @@
                             <?php endif; ?>
 
                             <!-- Submit back to reset_password with the same token in the URL -->
-                            <form id="resetPasswordForm" class="user" method="post" action="<?php echo site_url('auth/reset_password/' . $token); ?>">
+                            <form id="resetPasswordForm" class="user" method="post" action="<?php echo site_url('reset-password/' . $token); ?>">
                                 <div class="form-group">
                                     <input type="password"
                                         class="form-control form-control-user"
@@ -62,7 +62,7 @@
 
                             <hr>
                             <div class="text-center">
-                                <a class="small" href="<?php echo site_url('auth/login'); ?>">Back to Login</a>
+                                <a class="small" href="<?php echo site_url('login'); ?>">Back to Login</a>
                             </div>
                         </div>
                     </div>
