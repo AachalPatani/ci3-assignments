@@ -1,19 +1,40 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
+/**
+ * Auth Controller
+ * Handles user registration, login, session-protected dashboard,
+ * logout, forgot password, and token-based password reset.
+ */
 class Auth extends CI_Controller {
 
+	/**
+	 * Initializes the Auth controller and loads User_model once
+	 * so all authentication methods can interact with the users table.
+	 *
+	 * @param null
+	 * @return void
+	 */
 	public function __construct()
 	{
 		parent::__construct();
 		$this->load->model('User_model');
 	}
 
+	/**
+	 * Displays the registration form (GET) and processes new user sign-ups (POST).
+	 * Runs server-side validation, checks for duplicate emails, hashes the password
+	 * using bcrypt (PASSWORD_DEFAULT), and redirects to login on success.
+	 *
+	 * @param null
+	 * @return void
+	 */
 	public function register()
 	{
 		$data['page_title'] = 'Register';
 		$data['page_js']    = 'register-validation.js';
 
+		// Validate and process the form only on POST submission
 		if ($this->input->method() === 'post')
 		{
 			$this->load->library('form_validation');
@@ -31,6 +52,7 @@ class Auth extends CI_Controller {
 
 			if ($this->form_validation->run() === TRUE)
 			{
+				// XSS-clean text inputs (TRUE); do not alter raw password before hashing
 				$user_data = array(
 					'first_name' => $this->input->post('first_name', TRUE),
 					'last_name'  => $this->input->post('last_name', TRUE),
@@ -52,12 +74,19 @@ class Auth extends CI_Controller {
 		}
 
 		$this->load->view('templates/header', $data);
-		$this->load->view('auth/register', $data);
+		$this->load->view('auth/register');
 		$this->load->view('templates/footer', $data);
 	}
 
+	/**
+	 * Custom form_validation callback to ensure the email ends with "@gmail.com".
+	 *
+	 * @param string $email Email address submitted by the user.
+	 * @return bool TRUE if valid @gmail.com address, FALSE otherwise.
+	 */
 	public function valid_gmail($email)
 	{
+		// Case-insensitive match requiring a full "@gmail.com" domain
 		if (preg_match('/^[a-zA-Z0-9._%+-]+@gmail\.com$/i', $email))
 		{
 			return TRUE;
@@ -67,8 +96,18 @@ class Auth extends CI_Controller {
 		return FALSE;
 	}
 
+	/**
+	 * Displays the login form (GET) and authenticates user credentials (POST).
+	 * Verifies the password hash with password_verify(), regenerates the session ID
+	 * to prevent session fixation, stores safe user info in session, and redirects
+	 * to the dashboard.
+	 *
+	 * @param null
+	 * @return void
+	 */
 	public function login()
 	{
+		// Skip login page if the user already has an active session
 		if ($this->session->userdata('logged_in'))
 		{
 			redirect('auth/dashboard');
@@ -93,9 +132,10 @@ class Auth extends CI_Controller {
 
 				if ($user && password_verify($password, $user->password))
 				{
-					// Regenerate session ID to prevent session fixation
+					// Regenerate session ID to prevent session fixation attacks
 					$this->session->sess_regenerate(TRUE);
 
+					// Never store the password hash inside session data
 					$this->session->set_userdata(array(
 						'user_id'    => $user->id,
 						'user_name'  => $user->first_name . ' ' . $user->last_name,
@@ -107,6 +147,7 @@ class Auth extends CI_Controller {
 				}
 				else
 				{
+					// Generic message avoids revealing whether the email exists
 					$this->session->set_flashdata('error', 'Invalid email or password.');
 					redirect('auth/login');
 				}
@@ -114,12 +155,20 @@ class Auth extends CI_Controller {
 		}
 
 		$this->load->view('templates/header', $data);
-		$this->load->view('auth/login', $data);
+		$this->load->view('auth/login');
 		$this->load->view('templates/footer', $data);
 	}
 
+	/**
+	 * Displays the protected user dashboard.
+	 * Redirects unauthenticated visitors back to the login page.
+	 *
+	 * @param null
+	 * @return void
+	 */
 	public function dashboard()
 	{
+		// Guard route: only logged-in users may access the dashboard
 		if (!$this->session->userdata('logged_in'))
 		{
 			$this->session->set_flashdata('error', 'Please login first.');
@@ -129,10 +178,17 @@ class Auth extends CI_Controller {
 		$data['page_title'] = 'Dashboard';
 
 		$this->load->view('templates/header', $data);
-		$this->load->view('auth/dashboard', $data);
-		$this->load->view('templates/footer', $data);
+		$this->load->view('auth/dashboard');
+		$this->load->view('templates/footer');
 	}
 
+	/**
+	 * Logs the current user out by clearing session userdata, regenerating the
+	 * session ID, setting a confirmation flash message, and redirecting to login.
+	 *
+	 * @param null
+	 * @return void
+	 */
 	public function logout()
 	{
 		$this->session->unset_userdata(array('user_id', 'user_name', 'user_email', 'logged_in'));
@@ -141,6 +197,14 @@ class Auth extends CI_Controller {
 		redirect('auth/login');
 	}
 
+	/**
+	 * Displays the forgot password form (GET) and generates a secure, expiring
+	 * password reset token (POST). Stores only the SHA-256 hash in the database.
+	 * Always shows a generic message to prevent email enumeration.
+	 *
+	 * @param null
+	 * @return void
+	 */
 	public function forgot_password()
 	{
 		$data['page_title'] = 'Forgot Password';
@@ -162,13 +226,14 @@ class Auth extends CI_Controller {
 
 				if ($user)
 				{
+					// Generate a cryptographically secure 64-char hex token; store only its SHA-256 hash
 					$token      = bin2hex(random_bytes(32));
 					$token_hash = hash('sha256', $token);
-					$expires_at = date('Y-m-d H:i:s', time() + 1800); // 30 minutes
+					$expires_at = date('Y-m-d H:i:s', time() + 1800); // Expires in 30 minutes
 
 					$this->User_model->save_reset_token($user->id, $token_hash, $expires_at);
 
-					// Email/SMTP is not configured yet — show link only in local development
+					// Email/SMTP is not configured yet — expose link only in local development
 					if (ENVIRONMENT === 'development')
 					{
 						$data['dev_reset_link'] = site_url('auth/reset_password/' . $token);
@@ -182,14 +247,23 @@ class Auth extends CI_Controller {
 		$this->load->view('templates/footer', $data);
 	}
 
+	/**
+	 * Validates a password reset token from the URL, displays the reset form (GET),
+	 * and updates the user's password while clearing the single-use token (POST).
+	 *
+	 * @param string $token Raw 64-character hexadecimal reset token from the URL (defaults to empty string).
+	 * @return void
+	 */
 	public function reset_password($token = '')
 	{
+		// Reject malformed tokens before querying the database
 		if (!ctype_xdigit($token) || strlen($token) !== 64)
 		{
 			$this->session->set_flashdata('error', 'This password reset link is invalid or has expired.');
 			redirect('auth/forgot_password');
 		}
 
+		// Hash the incoming token to match the SHA-256 hash stored in the database
 		$token_hash = hash('sha256', $token);
 		$user       = $this->User_model->get_user_by_reset_token($token_hash);
 
@@ -213,6 +287,7 @@ class Auth extends CI_Controller {
 			{
 				$new_password_hash = password_hash($this->input->post('password'), PASSWORD_DEFAULT);
 
+				// Update password and clear token so the reset link cannot be reused
 				if ($this->User_model->update_password_and_clear_token($user->id, $new_password_hash))
 				{
 					$this->session->set_flashdata('success', 'Your password has been reset! Please login.');

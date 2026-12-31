@@ -1,9 +1,20 @@
+/**
+ * Client-side jQuery Validation for the Registration form (#registerForm).
+ * Provides instant feedback in the browser before the form submits to the server.
+ */
 $(document).ready(function () {
-    // Custom regex method: allows only valid @gmail.com email addresses
+    /**
+     * Custom validation rule to allow only valid "@gmail.com" email addresses.
+     *
+     * @param {string} value Current input value entered by the user.
+     * @param {HTMLElement} element DOM element being validated.
+     * @return {boolean} True if empty (handled by required) or matches @gmail.com.
+     */
     $.validator.addMethod('gmailRegex', function (value, element) {
         return this.optional(element) || /^[a-zA-Z0-9._%+-]+@gmail\.com$/i.test(value);
     }, 'Please enter a valid @gmail.com email address.');
 
+    // Initialize validation rules and Bootstrap 4 error styling on #registerForm
     $('#registerForm').validate({
         rules: {
             first_name: {
@@ -53,12 +64,34 @@ $(document).ready(function () {
         },
         errorElement: 'div',
         errorClass: 'invalid-feedback',
+
+        /**
+         * Inserts the generated error message directly after the invalid input field.
+         *
+         * @param {jQuery} error Error message element created by jQuery Validation.
+         * @param {jQuery} element Form input element that failed validation.
+         * @return {void}
+         */
         errorPlacement: function (error, element) {
             error.insertAfter(element);
         },
+
+        /**
+         * Applies Bootstrap invalid border styling when a field fails validation.
+         *
+         * @param {HTMLElement} element Form input element that failed validation.
+         * @return {void}
+         */
         highlight: function (element) {
             $(element).addClass('is-invalid').removeClass('is-valid');
         },
+
+        /**
+         * Applies Bootstrap valid border styling when a field passes validation.
+         *
+         * @param {HTMLElement} element Form input element that passed validation.
+         * @return {void}
+         */
         unhighlight: function (element) {
             $(element).removeClass('is-invalid').addClass('is-valid');
         }
