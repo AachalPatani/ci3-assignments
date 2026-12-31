@@ -38,23 +38,6 @@
                                 </div>
                             <?php endif; ?>
 
-                            <!-- Generic confirmation message (prevents email enumeration) -->
-                            <?php if (!empty($success_message)) : ?>
-                                <div class="alert alert-success small" role="alert">
-                                    <?php echo html_escape($success_message); ?>
-                                </div>
-                            <?php endif; ?>
-
-                            <!-- Shown only in development environment because SMTP is not configured -->
-                            <?php if (!empty($dev_reset_link)) : ?>
-                                <div class="alert alert-warning small" role="alert">
-                                    <strong>Local Dev Preview (SMTP not configured):</strong><br>
-                                    <a href="<?php echo html_escape($dev_reset_link); ?>" class="alert-link" style="word-break: break-all;">
-                                        <?php echo html_escape($dev_reset_link); ?>
-                                    </a>
-                                </div>
-                            <?php endif; ?>
-
                             <form id="forgotPasswordForm" class="user" method="post" action="<?php echo site_url('forgot-password'); ?>">
                                 <div class="form-group">
                                     <input type="email"

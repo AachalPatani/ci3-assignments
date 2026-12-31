@@ -261,9 +261,10 @@ class Auth extends CI_Controller {
 	}
 
 	/**
-	 * Displays the forgot password form (GET) and generates a secure, expiring
-	 * password reset token (POST). Stores only the SHA-256 hash in the database.
-	 * Always shows a generic message to prevent email enumeration.
+	 * Displays the forgot password form (GET) and verifies whether the email exists
+	 * in the database (POST). Shows an error if not registered; otherwise generates
+	 * a secure single-use reset token and redirects directly to the reset form
+	 * (per Assignment 2 flow, since SMTP is not configured).
 	 *
 	 * @param null
 	 * @return void
@@ -277,42 +278,49 @@ class Auth extends CI_Controller {
 		{
 			$this->load->library('form_validation');
 
-			$this->form_validation->set_rules('email', 'Email Address', 'trim|required|valid_email|callback_valid_gmail');
+			$this->form_validation->set_rules(
+				'email',
+				'Email Address',
+				'trim|required|valid_email|callback_valid_gmail',
+				array(
+					'required'    => 'Please enter your email address.',
+					'valid_email' => 'Please enter a valid email address.'
+				)
+			);
 
 			if ($this->form_validation->run() === TRUE)
 			{
 				$email = strtolower($this->input->post('email', TRUE));
 				$user  = $this->User_model->get_user_by_email($email);
 
-				// Same generic message whether email exists or not (prevents email enumeration)
-				$data['success_message'] = 'If that email is registered, a password reset link has been generated.';
-
-				if ($user)
+				// Assignment 2 asks to display an error when the email does not exist;
+				// in production, return a generic message and email the link instead.
+				if (!$user)
 				{
-					// Generate a cryptographically secure 64-char hex token; store only its SHA-256 hash
-					$token      = bin2hex(random_bytes(32));
-					$token_hash = hash('sha256', $token);
-					$expires_at = date('Y-m-d H:i:s', time() + 1800); // Expires in 30 minutes
-
-					$this->User_model->save_reset_token($user->id, $token_hash, $expires_at);
-
-					// Email/SMTP is not configured yet — expose link only in local development
-					if (ENVIRONMENT === 'development')
-					{
-						$data['dev_reset_link'] = site_url('reset-password/' . $token);
-					}
+					$this->session->set_flashdata('error', 'This email address is not registered.');
+					redirect('forgot-password');
 				}
+
+				// Generate a cryptographically secure 64-char hex token; store only its SHA-256 hash
+				$token      = bin2hex(random_bytes(32));
+				$token_hash = hash('sha256', $token);
+				$expires_at = date('Y-m-d H:i:s', time() + 1800); // Expires in 30 minutes
+
+				$this->User_model->save_reset_token($user->id, $token_hash, $expires_at);
+
+				redirect('reset-password/' . $token);
 			}
 		}
 
 		$this->load->view('templates/header', $data);
-		$this->load->view('auth/forgot_password', $data);
+		$this->load->view('auth/forgot_password');
 		$this->load->view('templates/footer', $data);
 	}
 
 	/**
 	 * Validates a password reset token from the URL, displays the reset form (GET),
-	 * and updates the user's password while clearing the single-use token (POST).
+	 * and updates the user's password in md5 format (per Assignment 2) while clearing
+	 * the single-use token (POST).
 	 *
 	 * @param string $token Raw 64-character hexadecimal reset token from the URL (defaults to empty string).
 	 * @return void
@@ -343,12 +351,30 @@ class Auth extends CI_Controller {
 		{
 			$this->load->library('form_validation');
 
-			$this->form_validation->set_rules('password', 'New Password', 'required|min_length[6]');
-			$this->form_validation->set_rules('confirm_password', 'Confirm Password', 'required|matches[password]');
+			$this->form_validation->set_rules(
+				'password',
+				'New Password',
+				'required|min_length[6]|max_length[12]',
+				array(
+					'required'   => 'Please enter a new password.',
+					'min_length' => 'New password must be at least 6 characters long.',
+					'max_length' => 'New password cannot exceed 12 characters.'
+				)
+			);
+			$this->form_validation->set_rules(
+				'confirm_password',
+				'Confirm Password',
+				'required|matches[password]',
+				array(
+					'required' => 'Please confirm your new password.',
+					'matches'  => 'New Password and Confirm Password do not match.'
+				)
+			);
 
 			if ($this->form_validation->run() === TRUE)
 			{
-				$new_password_hash = password_hash($this->input->post('password'), PASSWORD_DEFAULT);
+				// md5() used strictly per Assignment 2; prefer password_hash() in production
+				$new_password_hash = md5($this->input->post('password'));
 
 				// Update password and clear token so the reset link cannot be reused
 				if ($this->User_model->update_password_and_clear_token($user->id, $new_password_hash))
@@ -366,6 +392,6 @@ class Auth extends CI_Controller {
 
 		$this->load->view('templates/header', $data);
 		$this->load->view('auth/reset_password', $data);
-		$this->load->view('templates/footer', $data);
+		$this->load->view('templates/footer');
 	}
 }
