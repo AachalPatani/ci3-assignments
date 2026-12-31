@@ -94,7 +94,6 @@ class Auth extends CI_Controller {
 			if ($this->form_validation->run() === TRUE)
 			{
 				// XSS-clean text inputs (TRUE). Note: md5() is used strictly per Assignment 2;
-				// in real-world production apps, always prefer password_hash(..., PASSWORD_DEFAULT).
 				$user_data = array(
 					'first_name' => $this->input->post('first_name', TRUE),
 					'last_name'  => $this->input->post('last_name', TRUE),
