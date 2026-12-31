@@ -14,16 +14,31 @@ $(document).ready(function () {
         return this.optional(element) || /^[a-zA-Z0-9._%+-]+@gmail\.com$/i.test(value);
     }, 'Please enter a valid @gmail.com email address.');
 
+    /**
+     * Custom validation rule to allow letters only (matches CI3 'alpha' rule).
+     *
+     * @param {string} value Current input value entered by the user.
+     * @param {HTMLElement} element DOM element being validated.
+     * @return {boolean} True if empty (handled by required) or contains letters only.
+     */
+    $.validator.addMethod('lettersOnly', function (value, element) {
+        return this.optional(element) || /^[a-zA-Z]+$/.test(value);
+    }, 'Please enter letters only.');
+
     // Initialize validation rules and Bootstrap 4 error styling on #registerForm
     $('#registerForm').validate({
         rules: {
             first_name: {
                 required: true,
-                minlength: 2
+                lettersOnly: true,
+                minlength: 3,
+                maxlength: 15
             },
             last_name: {
                 required: true,
-                minlength: 2
+                lettersOnly: true,
+                minlength: 3,
+                maxlength: 15
             },
             email: {
                 required: true,
@@ -32,7 +47,8 @@ $(document).ready(function () {
             },
             password: {
                 required: true,
-                minlength: 6
+                minlength: 6,
+                maxlength: 12
             },
             confirm_password: {
                 required: true,
@@ -42,11 +58,15 @@ $(document).ready(function () {
         messages: {
             first_name: {
                 required: 'Please enter your first name.',
-                minlength: 'First name must be at least 2 characters.'
+                lettersOnly: 'First name must contain only letters (no numbers or spaces).',
+                minlength: 'First name must be at least 3 letters long.',
+                maxlength: 'First name cannot exceed 15 letters.'
             },
             last_name: {
                 required: 'Please enter your last name.',
-                minlength: 'Last name must be at least 2 characters.'
+                lettersOnly: 'Last name must contain only letters (no numbers or spaces).',
+                minlength: 'Last name must be at least 3 letters long.',
+                maxlength: 'Last name cannot exceed 15 letters.'
             },
             email: {
                 required: 'Please enter your email address.',
@@ -55,11 +75,12 @@ $(document).ready(function () {
             },
             password: {
                 required: 'Please enter a password.',
-                minlength: 'Password must be at least 6 characters.'
+                minlength: 'Password must be at least 6 characters long.',
+                maxlength: 'Password cannot exceed 12 characters.'
             },
             confirm_password: {
                 required: 'Please confirm your password.',
-                equalTo: 'Passwords do not match.'
+                equalTo: 'Password and Confirm Password do not match.'
             }
         },
         errorElement: 'div',

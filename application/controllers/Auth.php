@@ -23,8 +23,8 @@ class Auth extends CI_Controller {
 
 	/**
 	 * Displays the registration form (GET) and processes new user sign-ups (POST).
-	 * Runs server-side validation, checks for duplicate emails, hashes the password
-	 * using bcrypt (PASSWORD_DEFAULT), and redirects to login on success.
+	 * Runs server-side validation with user-friendly messages, checks for duplicate emails,
+	 * hashes the password with md5() as required by Assignment 2, and redirects to login.
 	 *
 	 * @param null
 	 * @return void
@@ -39,25 +39,67 @@ class Auth extends CI_Controller {
 		{
 			$this->load->library('form_validation');
 
-			$this->form_validation->set_rules('first_name', 'First Name', 'trim|required|min_length[2]');
-			$this->form_validation->set_rules('last_name', 'Last Name', 'trim|required|min_length[2]');
+			$this->form_validation->set_rules(
+				'first_name',
+				'First Name',
+				'trim|required|alpha|min_length[3]|max_length[15]',
+				array(
+					'required'   => 'Please enter your first name.',
+					'alpha'      => 'First name must contain only letters (no numbers or spaces).',
+					'min_length' => 'First name must be at least 3 letters long.',
+					'max_length' => 'First name cannot exceed 15 letters.'
+				)
+			);
+			$this->form_validation->set_rules(
+				'last_name',
+				'Last Name',
+				'trim|required|alpha|min_length[3]|max_length[15]',
+				array(
+					'required'   => 'Please enter your last name.',
+					'alpha'      => 'Last name must contain only letters (no numbers or spaces).',
+					'min_length' => 'Last name must be at least 3 letters long.',
+					'max_length' => 'Last name cannot exceed 15 letters.'
+				)
+			);
 			$this->form_validation->set_rules(
 				'email',
 				'Email Address',
 				'trim|required|valid_email|callback_valid_gmail|is_unique[users.email]',
-				array('is_unique' => 'This email address is already registered.')
+				array(
+					'required'    => 'Please enter your email address.',
+					'valid_email' => 'Please enter a valid email address.',
+					'is_unique'   => 'This email address is already registered. Please login instead.'
+				)
 			);
-			$this->form_validation->set_rules('password', 'Password', 'required|min_length[6]');
-			$this->form_validation->set_rules('confirm_password', 'Repeat Password', 'required|matches[password]');
+			$this->form_validation->set_rules(
+				'password',
+				'Password',
+				'required|min_length[6]|max_length[12]',
+				array(
+					'required'   => 'Please enter a password.',
+					'min_length' => 'Password must be at least 6 characters long.',
+					'max_length' => 'Password cannot exceed 12 characters.'
+				)
+			);
+			$this->form_validation->set_rules(
+				'confirm_password',
+				'Confirm Password',
+				'required|matches[password]',
+				array(
+					'required' => 'Please confirm your password.',
+					'matches'  => 'Password and Confirm Password do not match.'
+				)
+			);
 
 			if ($this->form_validation->run() === TRUE)
 			{
-				// XSS-clean text inputs (TRUE); do not alter raw password before hashing
+				// XSS-clean text inputs (TRUE). Note: md5() is used strictly per Assignment 2;
+				// in real-world production apps, always prefer password_hash(..., PASSWORD_DEFAULT).
 				$user_data = array(
 					'first_name' => $this->input->post('first_name', TRUE),
 					'last_name'  => $this->input->post('last_name', TRUE),
 					'email'      => strtolower($this->input->post('email', TRUE)),
-					'password'   => password_hash($this->input->post('password'), PASSWORD_DEFAULT)
+					'password'   => md5($this->input->post('password'))
 				);
 
 				if ($this->User_model->create_user($user_data))
