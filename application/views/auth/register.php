@@ -13,6 +13,18 @@
                         <h1 class="h4 text-gray-900 mb-4">Create an Account!</h1>
                     </div>
 
+                    <?php if (validation_errors()) : ?>
+                        <div class="alert alert-danger small" role="alert">
+                            <?php echo validation_errors(); ?>
+                        </div>
+                    <?php endif; ?>
+
+                    <?php if (!empty($success_message)) : ?>
+                        <div class="alert alert-success small" role="alert">
+                            <?php echo html_escape($success_message); ?>
+                        </div>
+                    <?php endif; ?>
+
                     <!-- Added name attributes to every input (first_name, last_name, email, password, confirm_password)
                          because the original template did not include them. Both PHP ($_POST / $this->input->post())
                          and jQuery Validation require the name attribute to identify form fields. -->
@@ -24,6 +36,7 @@
                                     class="form-control form-control-user"
                                     id="first_name"
                                     name="first_name"
+                                    value="<?php echo set_value('first_name'); ?>"
                                     placeholder="First Name">
                             </div>
                             <div class="col-sm-6">
@@ -31,6 +44,7 @@
                                     class="form-control form-control-user"
                                     id="last_name"
                                     name="last_name"
+                                    value="<?php echo set_value('last_name'); ?>"
                                     placeholder="Last Name">
                             </div>
                         </div>
@@ -40,6 +54,7 @@
                                 class="form-control form-control-user"
                                 id="email"
                                 name="email"
+                                value="<?php echo set_value('email'); ?>"
                                 placeholder="Email Address">
                         </div>
 

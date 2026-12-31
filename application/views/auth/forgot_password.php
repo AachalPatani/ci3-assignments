@@ -21,12 +21,25 @@
                                     and we'll send you a link to reset your password!</p>
                             </div>
 
+                            <?php if (validation_errors()) : ?>
+                                <div class="alert alert-danger small" role="alert">
+                                    <?php echo validation_errors(); ?>
+                                </div>
+                            <?php endif; ?>
+
+                            <?php if (!empty($success_message)) : ?>
+                                <div class="alert alert-success small" role="alert">
+                                    <?php echo html_escape($success_message); ?>
+                                </div>
+                            <?php endif; ?>
+
                             <form id="forgotPasswordForm" class="user" method="post" action="<?php echo site_url('auth/forgot_password'); ?>">
                                 <div class="form-group">
                                     <input type="email"
                                         class="form-control form-control-user"
                                         id="email"
                                         name="email"
+                                        value="<?php echo set_value('email'); ?>"
                                         placeholder="Enter Email Address...">
                                 </div>
 
