@@ -41,6 +41,15 @@
                     <li class="nav-item">
                         <a class="nav-link text-white" href="<?php echo site_url('dashboard'); ?>">Dashboard</a>
                     </li>
+                    <?php if ($this->session->userdata('user_role') === 'admin') : ?>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="<?php echo site_url('admin/users'); ?>">Manage Users</a>
+                        </li>
+                    <?php else : ?>
+                        <li class="nav-item">
+                            <a class="nav-link text-white" href="<?php echo site_url('profile/edit'); ?>">Edit Profile</a>
+                        </li>
+                    <?php endif; ?>
                 </ul>
 
                 <!-- Top-right corner: logged-in user's photo/icon, name, and logout link -->

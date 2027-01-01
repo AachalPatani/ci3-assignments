@@ -31,10 +31,18 @@
                         </div>
                     <?php endif; ?>
 
+                    <!-- Display profile photo upload error (type, size, or dimension check) -->
+                    <?php if (!empty($upload_error)) : ?>
+                        <div class="alert alert-danger small" role="alert">
+                            <?php echo html_escape($upload_error); ?>
+                        </div>
+                    <?php endif; ?>
+
                     <!-- Added name attributes to every input (first_name, last_name, email, password, confirm_password)
                          because the original template did not include them. Both PHP ($_POST / $this->input->post())
-                         and jQuery Validation require the name attribute to identify form fields. -->
-                    <form id="registerForm" class="user" method="post" action="<?php echo site_url('register'); ?>">
+                         and jQuery Validation require the name attribute to identify form fields.
+                         enctype="multipart/form-data" is required for the optional profile photo upload. -->
+                    <form id="registerForm" class="user" method="post" action="<?php echo site_url('register'); ?>" enctype="multipart/form-data">
                         <div class="form-group row">
                             <div class="col-sm-6 mb-3 mb-sm-0">
                                 <!-- set_value() repopulates submitted input after validation failure -->
@@ -80,6 +88,18 @@
                                     name="confirm_password"
                                     placeholder="Repeat Password">
                             </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="profile_photo" class="small text-muted mb-1">Profile Photo (optional)</label>
+                            <input type="file"
+                                class="form-control-file small"
+                                id="profile_photo"
+                                name="profile_photo"
+                                accept=".jpg,.jpeg,.png">
+                            <small class="form-text text-muted">
+                                Allowed: JPG or PNG | Less than 2 MB | Less than 300px &times; 200px.
+                            </small>
                         </div>
 
                         <button type="submit" class="btn btn-primary btn-user btn-block">

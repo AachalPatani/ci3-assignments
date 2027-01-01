@@ -164,4 +164,76 @@ class User_model extends CI_Model {
 			->get('users')
 			->result();
 	}
+
+	/**
+	 * Fetches a single user's safe profile details by ID (excludes password and tokens).
+	 *
+	 * @param int $user_id User's ID.
+	 * @return object|null User row object if found, NULL otherwise.
+	 */
+	public function get_user_by_id($user_id)
+	{
+		return $this->db
+			->select('id, first_name, last_name, email, role, status, profile_photo, created_at')
+			->where('id', (int) $user_id)
+			->get('users')
+			->row();
+	}
+
+	/**
+	 * Updates a user's account status ("active" or "inactive").
+	 *
+	 * @param int    $user_id User's ID.
+	 * @param string $status  New status value ("active" or "inactive").
+	 * @return bool TRUE on success, FALSE on failure.
+	 */
+	public function update_status($user_id, $status)
+	{
+		return $this->db
+			->where('id', (int) $user_id)
+			->update('users', array('status' => $status));
+	}
+
+	/**
+	 * Deletes a user record by ID.
+	 *
+	 * @param int $user_id User's ID.
+	 * @return bool TRUE on success, FALSE on failure.
+	 */
+	public function delete_user($user_id)
+	{
+		return $this->db
+			->where('id', (int) $user_id)
+			->delete('users');
+	}
+
+	/**
+	 * Checks whether an email address is already used by another user account.
+	 * Allows the current user to keep their own email while editing their profile.
+	 *
+	 * @param string $email   Email address to check.
+	 * @param int    $user_id ID of the user currently editing their profile.
+	 * @return bool TRUE if another user already owns this email, FALSE otherwise.
+	 */
+	public function email_exists_for_other_user($email, $user_id)
+	{
+		return $this->db
+			->where('email', $email)
+			->where('id !=', (int) $user_id)
+			->count_all_results('users') > 0;
+	}
+
+	/**
+	 * Updates a user's own profile details (first name, last name, email, and optional photo).
+	 *
+	 * @param int   $user_id ID of the user updating their profile.
+	 * @param array $data    Associative array of allowed profile columns to update.
+	 * @return bool TRUE on success, FALSE on failure.
+	 */
+	public function update_profile($user_id, $data)
+	{
+		return $this->db
+			->where('id', (int) $user_id)
+			->update('users', $data);
+	}
 }

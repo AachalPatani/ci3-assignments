@@ -101,13 +101,62 @@ class Auth extends CI_Controller {
 					'password'   => md5($this->input->post('password'))
 				);
 
-				if ($this->User_model->create_user($user_data))
+				$upload_error   = '';
+				$uploaded_photo = NULL;
+
+				// Handle optional profile photo upload during registration
+				if (!empty($_FILES['profile_photo']['name']))
+				{
+					$upload_dir = FCPATH . 'public/uploads/profiles/';
+					if (!is_dir($upload_dir))
+					{
+						mkdir($upload_dir, 0755, TRUE);
+					}
+
+					$upload_config = array(
+						'upload_path'   => $upload_dir,
+						'allowed_types' => 'jpg|jpeg|png',
+						'max_size'      => 2047, // Strictly less than 2 MB (in KB)
+						'max_width'     => 299,  // Strictly less than 300px
+						'max_height'    => 199,  // Strictly less than 200px
+						'encrypt_name'  => TRUE  // Safe random filename
+					);
+
+					$this->load->library('upload', $upload_config);
+
+					if (!$this->upload->do_upload('profile_photo'))
+					{
+						$upload_error = $this->upload->display_errors('', '');
+					}
+					else
+					{
+						$upload_data                = $this->upload->data();
+						$uploaded_photo             = $upload_data['file_name'];
+						$user_data['profile_photo'] = $uploaded_photo;
+					}
+				}
+
+				if ($upload_error !== '')
+				{
+					$data['upload_error'] = $upload_error;
+				}
+				elseif ($this->User_model->create_user($user_data))
 				{
 					$this->session->set_flashdata('success', 'Registration successful! Please login.');
 					redirect('login');
 				}
 				else
 				{
+					// Remove uploaded file if database insert fails
+					if ($uploaded_photo !== NULL)
+					{
+						$photo_path = FCPATH . 'public/uploads/profiles/' . basename($uploaded_photo);
+						if (is_file($photo_path))
+						{
+							unlink($photo_path);
+						}
+					}
+
 					$this->session->set_flashdata('error', 'Unable to register right now. Please try again.');
 					redirect('register');
 				}
@@ -115,7 +164,7 @@ class Auth extends CI_Controller {
 		}
 
 		$this->load->view('templates/header', $data);
-		$this->load->view('auth/register');
+		$this->load->view('auth/register', $data);
 		$this->load->view('templates/footer', $data);
 	}
 
