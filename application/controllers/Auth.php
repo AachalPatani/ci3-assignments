@@ -293,7 +293,7 @@ class Auth extends CI_Controller {
 				$user  = $this->User_model->get_user_by_email($email);
 
 				// Assignment 2 asks to display an error when the email does not exist;
-				// in production, return a generic message and email the link instead.
+				
 				if (!$user)
 				{
 					$this->session->set_flashdata('error', 'This email address is not registered.');
