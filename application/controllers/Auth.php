@@ -138,16 +138,73 @@ class Auth extends CI_Controller {
 	}
 
 	/**
+	 * Stores safe authenticated user details in the CI3 session after regenerating
+	 * the session ID to prevent session fixation attacks.
+	 *
+	 * @param object $user User row object from the database.
+	 * @return void
+	 */
+	private function _set_user_session($user)
+	{
+		$this->session->sess_regenerate(TRUE);
+
+		// Never store the password hash inside session data
+		$this->session->set_userdata(array(
+			'user_id'    => $user->id,
+			'user_name'  => $user->first_name . ' ' . $user->last_name,
+			'user_email' => $user->email,
+			'user_role'  => $user->role,
+			'user_photo' => $user->profile_photo,
+			'logged_in'  => TRUE
+		));
+	}
+
+	/**
+	 * Attempts automatic login if a valid "remember_token" cookie is present.
+	 * Never stores passwords in cookies — matches only the SHA-256 token hash in DB.
+	 *
+	 * @param null
+	 * @return void
+	 */
+	private function _check_remember_me()
+	{
+		if ($this->session->userdata('logged_in'))
+		{
+			return;
+		}
+
+		$token = get_cookie('remember_token');
+		if (!$token || !ctype_xdigit($token) || strlen($token) !== 64)
+		{
+			return;
+		}
+
+		$token_hash = hash('sha256', $token);
+		$user       = $this->User_model->get_user_by_remember_token($token_hash);
+
+		if ($user)
+		{
+			$this->_set_user_session($user);
+		}
+		else
+		{
+			delete_cookie('remember_token');
+		}
+	}
+
+	/**
 	 * Displays the login form (GET) and authenticates user credentials (POST).
-	 * Checks that the email exists in the database and matches the md5 password
-	 * (per Assignment 2), regenerates the session ID, stores safe user info in
-	 * session, and redirects to the dashboard.
+	 * Checks that the email exists, password matches, and account is active.
+	 * Supports Remember Me via a secure cookie token hashed in the database.
 	 *
 	 * @param null
 	 * @return void
 	 */
 	public function login()
 	{
+		// Auto-login if a valid Remember Me cookie exists
+		$this->_check_remember_me();
+
 		// Skip login page if the user already has an active session
 		if ($this->session->userdata('logged_in'))
 		{
@@ -198,18 +255,36 @@ class Auth extends CI_Controller {
 					$this->session->set_flashdata('error', 'Incorrect password. Please try again.');
 					redirect('login');
 				}
+				elseif ($user->status !== 'active')
+				{
+					$this->session->set_flashdata('error', 'Your account is inactive. Please contact admin.');
+					redirect('login');
+				}
 				else
 				{
-					// Regenerate session ID to prevent session fixation attacks
-					$this->session->sess_regenerate(TRUE);
+					$this->_set_user_session($user);
 
-					// Never store the password hash inside session data
-					$this->session->set_userdata(array(
-						'user_id'    => $user->id,
-						'user_name'  => $user->first_name . ' ' . $user->last_name,
-						'user_email' => $user->email,
-						'logged_in'  => TRUE
-					));
+					// Remember Me cookie (30 days) — store random token, hash it in DB
+					if ($this->input->post('remember') === '1')
+					{
+						$token      = bin2hex(random_bytes(32));
+						$token_hash = hash('sha256', $token);
+
+						$this->User_model->save_remember_token($user->id, $token_hash);
+
+						set_cookie(array(
+							'name'     => 'remember_token',
+							'value'    => $token,
+							'expire'   => 2592000, // 30 days in seconds
+							'httponly' => TRUE,
+							'samesite' => 'Lax'
+						));
+					}
+					else
+					{
+						$this->User_model->save_remember_token($user->id, NULL);
+						delete_cookie('remember_token');
+					}
 
 					redirect('dashboard');
 				}
@@ -230,6 +305,9 @@ class Auth extends CI_Controller {
 	 */
 	public function dashboard()
 	{
+		// Auto-login if a valid Remember Me cookie exists
+		$this->_check_remember_me();
+
 		// Guard route: only logged-in users may access the dashboard
 		if (!$this->session->userdata('logged_in'))
 		{
@@ -245,17 +323,22 @@ class Auth extends CI_Controller {
 	}
 
 	/**
-	 * Logs the current user out by clearing session userdata, regenerating the
-	 * session ID, setting a confirmation flash message, and redirecting to login.
+	 * Logs the current user out by clearing any Remember Me token/cookie,
+	 * destroying the session, and redirecting to the login page.
 	 *
 	 * @param null
 	 * @return void
 	 */
 	public function logout()
 	{
-		$this->session->unset_userdata(array('user_id', 'user_name', 'user_email', 'logged_in'));
-		$this->session->sess_regenerate(TRUE);
-		$this->session->set_flashdata('success', 'You have been logged out successfully.');
+		$user_id = $this->session->userdata('user_id');
+		if ($user_id)
+		{
+			$this->User_model->save_remember_token($user_id, NULL);
+		}
+
+		delete_cookie('remember_token');
+		$this->session->sess_destroy();
 		redirect('login');
 	}
 

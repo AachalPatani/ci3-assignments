@@ -86,4 +86,82 @@ class User_model extends CI_Model {
 			));
 	}
 
+		/**
+	 * Saves or clears the SHA-256 hash of a Remember Me cookie token.
+	 *
+	 * @param int         $user_id    User's ID.
+	 * @param string|null $token_hash SHA-256 token hash, or NULL to clear on logout.
+	 * @return bool TRUE on success, FALSE on failure.
+	 */
+	public function save_remember_token($user_id, $token_hash)
+	{
+		return $this->db
+			->where('id', $user_id)
+			->update('users', array('remember_token_hash' => $token_hash));
+	}
+
+	/**
+	 * Fetches an active user matching the given Remember Me token hash.
+	 *
+	 * @param string $token_hash SHA-256 hash of the remember_token cookie.
+	 * @return object|null Active user row object if found, NULL otherwise.
+	 */
+	public function get_user_by_remember_token($token_hash)
+	{
+		return $this->db
+			->where('remember_token_hash', $token_hash)
+			->where('status', 'active')
+			->get('users')
+			->row();
+	}
+
+	/**
+	 * Counts total users matching an optional search term (name or email).
+	 * Used by CodeIgniter's Pagination library for total_rows.
+	 *
+	 * @param string $search Optional search keyword for first name, last name, or email.
+	 * @return int Total matching user count.
+	 */
+	public function count_users($search = '')
+	{
+		if ($search !== '')
+		{
+			$this->db->group_start()
+				->like('first_name', $search)
+				->or_like('last_name', $search)
+				->or_like('email', $search)
+				->group_end();
+		}
+
+		return $this->db->count_all_results('users');
+	}
+
+	/**
+	 * Fetches a paginated list of users matching an optional search term.
+	 * Excludes sensitive columns (password, reset/remember token hashes).
+	 *
+	 * @param int    $limit  Maximum number of rows to fetch per page.
+	 * @param int    $offset Starting row offset for pagination.
+	 * @param string $search Optional search keyword for first name, last name, or email.
+	 * @return array Array of user row objects.
+	 */
+	public function get_users($limit, $offset, $search = '')
+	{
+		$this->db->select('id, first_name, last_name, email, role, status, profile_photo, created_at');
+
+		if ($search !== '')
+		{
+			$this->db->group_start()
+				->like('first_name', $search)
+				->or_like('last_name', $search)
+				->or_like('email', $search)
+				->group_end();
+		}
+
+		return $this->db
+			->order_by('id', 'DESC')
+			->limit((int) $limit, (int) $offset)
+			->get('users')
+			->result();
+	}
 }
